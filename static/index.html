@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deep Research Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 40px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+
+        .form-section {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .status-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .clarifying-questions {
+            display: none;
+        }
+
+        .question-item {
+            margin-bottom: 20px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .result-summary {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-summary h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .result-value {
+            color: #333;
+            font-weight: 700;
+        }
+
+        .back-btn {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+
+        .back-btn:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 Deep Research Agent</h1>
+        <p class="subtitle">AI-powered LinkedIn research automation</p>
+
+        <div class="progress-bar" id="progressBar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <!-- Initial Query Form -->
+        <form id="initialForm">
+            <div class="form-section">
+                <label for="query">What would you like to research?</label>
+                <textarea 
+                    id="query" 
+                    name="query" 
+                    placeholder="Example: Find capital allocators in family offices..."
+                    required
+                ></textarea>
+            </div>
+            <button type="submit" class="btn" id="submitBtn">Generate Questions</button>
+        </form>
+
+        <!-- Clarifying Questions Form -->
+        <form id="clarifyingForm" class="clarifying-questions">
+            <div id="questionsContainer"></div>
+            <button type="submit" class="btn" id="startResearchBtn">Start Research</button>
+            <button type="button" class="btn back-btn" id="backBtn">Back</button>
+        </form>
+
+        <!-- Loading Indicator -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 15px; color: #666;">Processing...</p>
+        </div>
+
+        <!-- Status Messages -->
+        <div class="status-message" id="statusMessage"></div>
+
+        <!-- Results Summary -->
+        <div class="result-summary" id="resultSummary">
+            <h3>✅ Research Complete!</h3>
+            <div id="resultsContainer"></div>
+            <button type="button" class="btn" id="newSearchBtn" style="margin-top: 20px;">New Search</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        let currentQuery = '';
+        let clarifyingQuestions = [];
+
+        // DOM Elements
+        const initialForm = document.getElementById('initialForm');
+        const clarifyingForm = document.getElementById('clarifyingForm');
+        const questionsContainer = document.getElementById('questionsContainer');
+        const loading = document.getElementById('loading');
+        const statusMessage = document.getElementById('statusMessage');
+        const resultSummary = document.getElementById('resultSummary');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const backBtn = document.getElementById('backBtn');
+        const newSearchBtn = document.getElementById('newSearchBtn');
+
+        // Step 1: Submit initial query
+        initialForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            currentQuery = document.getElementById('query').value.trim();
+            
+            if (!currentQuery) return;
+
+            showLoading(true);
+            hideStatus();
+            setProgress(25);
+
+            try {
+                const response = await fetch(`${API_BASE}/research/questions`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query: currentQuery })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to generate questions');
+                }
+
+                const data = await response.json();
+                clarifyingQuestions = data.questions;
+
+                // Show clarifying questions form
+                displayClarifyingQuestions();
+                setProgress(50);
+                
+            } catch (error) {
+                showStatus('Error generating questions: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        // Step 2: Display clarifying questions
+        function displayClarifyingQuestions() {
+            questionsContainer.innerHTML = '';
+            
+            clarifyingQuestions.forEach((question, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question-item';
+                questionDiv.innerHTML = `
+                    <label for="answer${index}">${question}</label>
+                    <input 
+                        type="text" 
+                        id="answer${index}" 
+                        name="answer${index}" 
+                        placeholder="Your answer..."
+                        required
+                    />
+                `;
+                questionsContainer.appendChild(questionDiv);
+            });
+
+            initialForm.style.display = 'none';
+            clarifyingForm.style.display = 'block';
+        }
+
+        // Step 3: Submit answers and start research
+        clarifyingForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const clarifyingAnswers = {};
+            clarifyingQuestions.forEach((question, index) => {
+                const answer = document.getElementById(`answer${index}`).value.trim();
+                clarifyingAnswers[question] = answer;
+            });
+
+            showLoading(true);
+            hideStatus();
+            clarifyingForm.style.display = 'none';
+            setProgress(75);
+
+            try {
+                const response = await fetch(`${API_BASE}/research/start`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        query: currentQuery,
+                        clarifying_answers: clarifyingAnswers
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Research pipeline failed');
+                }
+
+                const data = await response.json();
+                setProgress(100);
+                displayResults(data);
+                
+            } catch (error) {
+                showStatus('Error during research: ' + error.message, 'error');
+                clarifyingForm.style.display = 'block';
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        // Display results
+        function displayResults(data) {
+            if (data.summary) {
+                resultsContainer.innerHTML = `
+                    <div class="result-item">
+                        <span class="result-label">Keywords Generated:</span>
+                        <span class="result-value">${data.summary.keywords_generated}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Leads Found:</span>
+                        <span class="result-value">${data.summary.leads_found}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Leads Qualified:</span>
+                        <span class="result-value">${data.summary.leads_qualified}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Leads Saved:</span>
+                        <span class="result-value">${data.summary.leads_saved}</span>
+                    </div>
+                `;
+                resultSummary.style.display = 'block';
+            }
+        }
+
+        // Back button
+        backBtn.addEventListener('click', () => {
+            clarifyingForm.style.display = 'none';
+            initialForm.style.display = 'block';
+            setProgress(25);
+        });
+
+        // New search button
+        newSearchBtn.addEventListener('click', () => {
+            resetForm();
+        });
+
+        // Helper functions
+        function showLoading(show) {
+            loading.style.display = show ? 'block' : 'none';
+        }
+
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message ${type}`;
+            statusMessage.style.display = 'block';
+        }
+
+        function hideStatus() {
+            statusMessage.style.display = 'none';
+        }
+
+        function setProgress(percent) {
+            progressBar.style.display = 'block';
+            progressFill.style.width = percent + '%';
+        }
+
+        function resetForm() {
+            initialForm.reset();
+            clarifyingForm.reset();
+            initialForm.style.display = 'block';
+            clarifyingForm.style.display = 'none';
+            resultSummary.style.display = 'none';
+            progressBar.style.display = 'none';
+            progressFill.style.width = '0%';
+            hideStatus();
+            currentQuery = '';
+            clarifyingQuestions = [];
+        }
+    </script>
+</body>
+</html>
